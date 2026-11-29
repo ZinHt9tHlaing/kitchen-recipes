@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Recipe;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -11,6 +12,6 @@ class HomeController extends Controller
      */
     public function __invoke(Request $request)
     {
-        return view('home', ['recipes' => RecipeController::recipes()]);
+        return view('home', ['recipes' => Recipe::with(['user', 'category'])->latest()->take(6)->get()]);
     }
 }
