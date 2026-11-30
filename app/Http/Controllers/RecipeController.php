@@ -43,7 +43,14 @@ class RecipeController extends Controller
      */
     public function store(StoreRecipeRequest $request)
     {
-        $recipe = $request->user()->recipes()->create($request->validated());
+        $attributes = $request->safe()->except('image');
+
+        if ($request->hasFile('image')) {
+            // image store in storage/app/public/recipes
+            $attributes['image_path'] = $request->file('image')->store('recipes');
+        }
+
+        $recipe = $request->user()->recipes()->create($attributes);
 
         return redirect()->route('recipes.show', $recipe)
             ->with('status', 'Your recipe has been created!');

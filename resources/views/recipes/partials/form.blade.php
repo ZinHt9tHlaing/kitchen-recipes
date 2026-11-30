@@ -2,7 +2,8 @@
 
 <x-form.input label="Recipe name" name="title" :value="$recipe->title" placeholder="Recipe name" required />
 
-<div class="">
+{{-- category input --}}
+<div>
     <label for="category_id" class="block text-sm font-semibold text-stone-700">
         Category
     </label>
@@ -34,3 +35,20 @@
 
 <x-form.textarea label="Method" name="instructions" :value="$recipe->instructions"
     hint="One step per line. We'll number them for you." required />
+
+{{-- image input --}}
+<div>
+    <label for="image" class="text-brand-700 block text-sm font-semibold">
+        Photo <span class="font-normal text-stone-500">(optional)</span></label>
+
+    @if ($recipe->image_path)
+        <img src="{{ $recipe->image_path }}" alt="{{ $recipe->title }}" class="mt-2 h-32 rounded-3xl object-cover">
+    @endif
+
+    <input type="file" id="image" name="image" accept="image/*"
+        class="file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 mt-2 block w-full text-sm text-stone-600 file:mr-4 file:rounded-full file:border-0 file:px-4 file:py-2 file:font-semibold">
+
+    @error('image')
+        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+    @enderror
+</div>

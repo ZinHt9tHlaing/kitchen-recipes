@@ -30,6 +30,7 @@ class StoreRecipeRequest extends FormRequest
             'instructions' => ['required', 'string'],
             'minutes' => ['required', 'integer', 'min:1', 'max:1440'],
             'servings' => ['required', 'integer', 'min:1', 'max:50'],
+            'image_path' => ['nullable', 'image', 'max:2048', 'mimes:jpeg,png,jpg,webp'],
         ];
     }
 

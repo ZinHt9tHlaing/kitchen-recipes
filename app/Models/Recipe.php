@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 #[Fillable([
@@ -23,6 +24,7 @@ use Illuminate\Support\Str;
     'instructions',
     'minutes',
     'servings',
+    'image_path',
 ])] // set fillable fields🍝
 #[RouteKey('slug')] // set slug as route key in routes api
 
@@ -73,6 +75,12 @@ class Recipe extends Model
                 $recipe->slug = Str::slug($recipe->title) . '-' . Str::lower(Str::random(5));
             }
         });
+    }
+
+    // get image url
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(fn() => $this->image_path ? Storage::url($this->image_path) : null);
     }
 
     // split ingredients into an array and remove empty lines
