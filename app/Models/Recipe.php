@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,9 +25,44 @@ use Illuminate\Support\Str;
     'servings',
 ])] // set fillable fields🍝
 #[RouteKey('slug')] // set slug as route key in routes api
+
 class Recipe extends Model
 {
     use HasFactory, Notifiable;
+
+    #[Scope] // set search scope
+    protected function search(Builder $query, ?string $search): void
+    {
+        if (!$search) {
+            return;
+        }
+
+        $query->where(function (Builder $query) use ($search) {
+            $searchTerm = '%' . mb_strtolower(trim($search)) . '%';
+            $query->whereLike('title', $searchTerm)
+                ->orWhereLike('ingredients', $searchTerm);
+        });
+    }
+
+    #[Scope] // set in_category scope
+    protected function inCategory(Builder $query, ?string $slug): void
+    {
+        if (!$slug) {
+            return;
+        }
+
+        $query->whereRelation('category', 'slug', $slug);
+    }
+
+    #[Scope] // set ready_within scope
+    protected function readyWithin(Builder $query, ?string $minutes): void
+    {
+        if (!$minutes) {
+            return;
+        }
+
+        $query->where('minutes', '<=', $minutes);
+    }
 
     // create a unique slug before saving
     protected static function booted(): void

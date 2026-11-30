@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Recipe;
 use Illuminate\Http\Request;
 
@@ -10,10 +11,20 @@ class RecipeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $recipes = Recipe::with(['user', 'category'])->latest()->get();
-        return view('recipes.index', ['recipes' => $recipes]);
+        $recipes = Recipe::with(['user', 'category'])
+            ->search(request('search'))
+            ->inCategory($request->query('category'))
+            ->readyWithin($request->integer('minutes'))
+            ->latest()
+            ->paginate(5)
+            ->withQueryString();
+
+        return view('recipes.index', [
+            'recipes' => $recipes,
+            'categories' => Category::orderBy('name')->get()
+        ]);
     }
 
     /**
