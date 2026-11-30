@@ -39,16 +39,37 @@
 {{-- image input --}}
 <div>
     <label for="image" class="text-brand-700 block text-sm font-semibold">
-        Photo <span class="font-normal text-stone-500">(optional)</span></label>
+        Photo <span class="font-normal text-stone-500">(optional)</span>
+    </label>
 
-    @if ($recipe->image_path)
-        <img src="{{ $recipe->image_path }}" alt="{{ $recipe->title }}" class="mt-2 h-32 rounded-3xl object-cover">
-    @endif
+    @php
+        $existingImage = $recipe->image_path
+            ? (str_starts_with($recipe->image_path, 'http')
+                ? $recipe->image_path
+                : Storage::url($recipe->image_path))
+            : null;
+    @endphp
 
-    <input type="file" id="image" name="image" accept="image/*"
+    <img id="image-preview" src="{{ $existingImage ?? '' }}" alt="{{ $recipe->title ?? 'Recipe preview' }}"
+        class="{{ $existingImage ? '' : 'hidden' }} mt-2 h-32 w-32 rounded-3xl object-cover">
+
+    <input type="file" id="image" name="image" accept="image/*" onchange="previewRecipeImage(event)"
         class="file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 mt-2 block w-full text-sm text-stone-600 file:mr-4 file:rounded-full file:border-0 file:px-4 file:py-2 file:font-semibold">
 
     @error('image')
         <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
     @enderror
 </div>
+
+{{-- Preview image script --}}
+<script>
+    function previewRecipeImage(event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById('image-preview');
+
+        if (!file) return;
+
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('hidden');
+    }
+</script>

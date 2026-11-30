@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -101,6 +102,13 @@ class Recipe extends Model
             ->filter());
     }
 
+    #[Scope]
+    protected function forCards(Builder $query)
+    {
+        // include user and category, and count of fans
+        $query->with(['user', 'category'])->withCount('fans');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -109,5 +117,10 @@ class Recipe extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function fans(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'favourites')->withTimestamps();
     }
 }

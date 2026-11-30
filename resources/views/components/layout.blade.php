@@ -24,6 +24,10 @@
                     Recipes
                 </a>
 
+                <a href="{{ route('favourites.index') }}" class="hover:text-brand-600">
+                    ❤️ <span class="hidden md:inline">Favourites</span>
+                </a>
+
                 {{-- already logged in --}}
                 @auth
                     <a href="{{ route('recipes.create') }}"

@@ -32,6 +32,15 @@
         </div>
     </section>
 
+    <section class="mt-4">
+        <h2 class="font-display text-3xl font-semibold">Most loved</h2>
+        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($mostLoved as $recipe)
+                <x-recipes.recipe-card :recipe="$recipe" />
+            @endforeach
+        </div>
+    </section>
+
     <section class="mt-6 flex items-end justify-between">
         <h2 class="font-display text-3xl font-semibold">Fresh from the kitchen</h2>
         <a href="{{ route('recipes.index') }}" class="text-brand-600 font-medium hover:underline">See all &rarr;</a>

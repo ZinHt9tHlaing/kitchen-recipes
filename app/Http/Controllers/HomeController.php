@@ -14,7 +14,8 @@ class HomeController extends Controller
     public function __invoke(Request $request)
     {
         return view('home', [
-            'recipes' => Recipe::with(['user', 'category'])->latest()->take(6)->get(),
+            'recipes' => Recipe::query()->forCards()->latest()->take(6)->get(),
+            'mostLoved' => Recipe::query()->forCards()->orderByDesc('fans_count')->take(3)->get(),
             'categories' => Category::withCount('recipes')->orderBy('name')->get()
         ]);
     }

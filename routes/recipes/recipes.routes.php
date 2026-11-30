@@ -12,4 +12,4 @@ use Illuminate\Support\Facades\Route;
 //     });
 
 Route::resource('recipes', RecipeController::class)
-    ->only(['index', 'show', 'create', 'store']);
+    ->only(['index', 'show', 'create', 'store', 'edit', 'update', 'destroy']);

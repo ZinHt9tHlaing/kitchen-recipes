@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use Illuminate\Http\Request;
 
 class CookController extends Controller
 {
@@ -14,7 +13,7 @@ class CookController extends Controller
     {
         return view('cooks.show', [
             'cook' => $user,
-            'recipes' => $user->recipes()->with(['user', 'category'])->latest()->get()
+            'recipes' => $user->recipes()->forCards()->latest()->get()
         ]);
     }
 }

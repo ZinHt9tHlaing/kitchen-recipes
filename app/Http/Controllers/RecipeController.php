@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Recipe\StoreRecipeRequest;
+use App\Http\Requests\Recipe\UpdateRecipeRequest;
 use App\Models\Category;
 use App\Models\Recipe;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
+use Illuminate\Support\Facades\Storage;
 
 #[Middleware('auth', except: ['index', 'show'])]
 class RecipeController extends Controller
@@ -16,12 +19,13 @@ class RecipeController extends Controller
      */
     public function index(Request $request)
     {
-        $recipes = Recipe::with(['user', 'category'])
+        $recipes = Recipe::query()
+            ->forCards()
             ->search(request('search'))
             ->inCategory($request->query('category'))
             ->readyWithin($request->integer('minutes'))
             ->latest()
-            ->paginate(5)
+            ->paginate(6)
             ->withQueryString();
 
         return view('recipes.index', [
@@ -61,13 +65,15 @@ class RecipeController extends Controller
      */
     public function show(Recipe $recipe)
     {
+        $recipe->loadCount('fans');
+
         return view('recipes.show', ['recipe' => $recipe]);
     }
 
-    public function edit(Request $request, string $id)
+    public function edit(Recipe $recipe)
     {
-        return view('recipes.create', [
-            'recipe' => new Recipe,
+        return view('recipes.edit', [
+            'recipe' => $recipe,
             'categories' => Category::orderBy('name')->get()
         ]);
     }
@@ -75,16 +81,38 @@ class RecipeController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    #[Authorize('update', 'recipe')]
+    public function update(UpdateRecipeRequest $request, Recipe $recipe)
     {
-        //
+        $attributes = $request->safe()->except('image');
+
+        if ($request->hasFile('image')) {
+            if ($recipe->image_path) {
+                Storage::delete($recipe->image_path);
+            }
+
+            $attributes['image_path'] = $request->file('image')->store('recipes');
+        }
+
+        $recipe->update($attributes);
+
+        return redirect()->route('recipes.show', $recipe)
+            ->with('status', 'Recipe updated!');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    #[Authorize('delete', 'recipe')]
+    public function destroy(Recipe $recipe)
     {
-        //
+        if ($recipe->image_path) {
+            Storage::delete($recipe->image_path);
+        }
+
+        $recipe->delete();
+
+        return redirect()->route('recipes.index')
+            ->with('status', 'Recipe deleted!');
     }
 }

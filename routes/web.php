@@ -11,4 +11,6 @@ Route::get('/cooks/{user}', [CookController::class, 'show'])->name('cooks.show')
 require __DIR__ . '/recipes/recipes.routes.php';
 // Auth routes
 require __DIR__ . '/auth/auth.routes.php';
+// Favourite routes
+require __DIR__ . '/auth/favourites.routes.php';
 
