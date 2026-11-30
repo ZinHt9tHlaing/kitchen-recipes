@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Recipe\StoreRecipeRequest;
 use App\Models\Category;
 use App\Models\Recipe;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Attributes\Controllers\Middleware;
 
+#[Middleware('auth', except: ['index', 'show'])]
 class RecipeController extends Controller
 {
     /**
@@ -27,12 +30,23 @@ class RecipeController extends Controller
         ]);
     }
 
+    public function create()
+    {
+        return view('recipes.create', [
+            'recipe' => new Recipe,
+            'categories' => Category::orderBy('name')->get()
+        ]);
+    }
+
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreRecipeRequest $request)
     {
-        //
+        $recipe = $request->user()->recipes()->create($request->validated());
+
+        return redirect()->route('recipes.show', $recipe)
+            ->with('status', 'Your recipe has been created!');
     }
 
     /**
@@ -41,6 +55,14 @@ class RecipeController extends Controller
     public function show(Recipe $recipe)
     {
         return view('recipes.show', ['recipe' => $recipe]);
+    }
+
+    public function edit(Request $request, string $id)
+    {
+        return view('recipes.create', [
+            'recipe' => new Recipe,
+            'categories' => Category::orderBy('name')->get()
+        ]);
     }
 
     /**

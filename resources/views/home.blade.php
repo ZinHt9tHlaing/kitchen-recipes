@@ -3,9 +3,9 @@
         <h1 class="font-display text-4xl font-bold sm:text-6xl">Cook something wonderful tonight</h1>
         <p class="text-brand-100 mx-auto mt-4 max-w-xl text-lg">Discover recipes from home cooks around the world, and
             share your own.</p>
-        <a href="{{ route('recipes.index') }}"
+        {{-- <a href="{{ route('recipes.index') }}"
             class="text-brand-700 hover:bg-brand-50 mt-8 inline-block rounded-full bg-white px-6 py-3 font-semibold shadow">Browse
-            recipes</a>
+            recipes</a> --}}
 
         <form action="{{ route('recipes.index') }}" method="GET"
             class="mx-auto mt-8 flex max-w-xl rounded-full bg-white p-1.5 shadow-lg">
