@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\CookController;
 use App\Http\Controllers\HomeController;
+use App\Models\Recipe;
+use App\Models\User;
+use App\Notifications\RecipeFavourited;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -14,3 +17,12 @@ require __DIR__ . '/auth/auth.routes.php';
 // Favourite routes
 require __DIR__ . '/auth/favourites.routes.php';
 
+// Mail preview for local development
+if (app()->environment('local')) {
+    Route::get('/mail-preview', function () {
+        $recipe = Recipe::first();
+
+        // Send notification to user with ID 2
+        return (new RecipeFavourited($recipe, User::find(2)))->toMail($recipe->user);
+    })->name('mail.preview');
+}

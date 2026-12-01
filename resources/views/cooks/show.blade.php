@@ -1,5 +1,5 @@
 <x-layout :title="$cook->name">
-    <header class="flex items-center gap-5">
+    <header class="flex flex-wrap items-center gap-5">
         <div
             class="bg-brand-600 font-display flex size-20 shrink-0 items-center justify-center rounded-full text-3xl font-bold text-white">
             {{ str($cook->name)->substr(0, 1) }}
@@ -12,6 +12,14 @@
                 {{ $cook->created_at->format('F Y') }}
             </p>
         </div>
+
+        {{-- Mail preview is only for development --}}
+        @if (Route::has('mail.preview') && auth()->id() === $cook->id)
+            <a href="{{ route('mail.preview') }}"
+                class="bg-brand-600 hover:bg-brand-700 relative ml-auto inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-white transition">
+                Mail Preview
+            </a>
+        @endif
     </header>
 
     <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

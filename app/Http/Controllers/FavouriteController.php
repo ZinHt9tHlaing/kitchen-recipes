@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Recipe;
+use App\Notifications\RecipeFavourited;
 use Illuminate\Http\Request;
 
 class FavouriteController extends Controller
@@ -19,7 +20,12 @@ class FavouriteController extends Controller
 
     public function toggle(Request $request, Recipe $recipe)
     {
-        $request->user()->favourites()->toggle($recipe);
+        $changes = $request->user()->favourites()->toggle($recipe);
+
+        // Send notification if the recipe was added to favourites by someone else
+        if ($changes['attached'] && $recipe->user_id !== $request->user()->id) {
+            $recipe->user->notify(new RecipeFavourited($recipe, $request->user()));
+        }
 
         return back();
     }
