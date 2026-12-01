@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CookController;
 use App\Http\Controllers\HomeController;
+use App\Mail\RecipeOfTheWeek;
 use App\Models\Recipe;
 use App\Models\User;
 use App\Notifications\RecipeFavourited;
@@ -26,3 +27,8 @@ if (app()->environment('local')) {
         return (new RecipeFavourited($recipe, User::find(2)))->toMail($recipe->user);
     })->name('mail.preview');
 }
+
+// Mail recipe preview
+Route::get('/mail-preview/recipe-of-the-week', function () {
+    return new RecipeOfTheWeek(Recipe::first());
+})->name('mail.recipe-of-the-week');
