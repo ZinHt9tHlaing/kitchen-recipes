@@ -1,58 +1,168 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Kitchen Recipes
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A community recipe-sharing web application built with **Laravel 13**, **Blade**, **Tailwind CSS v4**, and **Vite**. Users can browse, search, filter, publish, and favourite recipes, view cook profiles, and receive email notifications when their recipes are saved.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Recipe Discovery**: Home page showcasing the latest recipes, most loved recipes, and recipe categories (Breakfast, Lunch, Dinner, Dessert, Drinks, Snacks).
+- **Search & Filtering**: Filter recipes by title or ingredients, category, and preparation time.
+- **Recipe Management**: Authenticated users can create, edit, and delete their own recipes with photo uploads, ingredient lists, step-by-step instructions, prep time, and servings.
+- **Cook Profiles**: Dedicated profile pages (`/cooks/{user}`) listing all recipes by a given cook.
+- **Favourites & Notifications**: Save favourite recipes (`/favourites`) and automatically queue an email notification (`RecipeFavourited`) to the recipe's author.
+- **Recipe of the Week**: Scheduled weekly email digest (`kitchen:send-recipe-of-the-week`) sent every Monday at 08:00 UTC featuring the most loved recipe of the past week.
+- **Authentication**: User registration, rate-limited login, and session management.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend**: PHP 8.3+, Laravel 13
+- **Frontend**: Blade, Tailwind CSS v4, Vite 8
+- **Database**: SQLite (default) or MySQL
+- **Testing**: Pest 5
 
-## Learning Laravel
+## Prerequisites
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Make sure the following tools are installed on your machine before getting started:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- [Git](https://git-scm.com/)
+- [PHP](https://www.php.net/) `>= 8.3` (with standard Laravel extensions enabled)
+- [Composer](https://getcomposer.org/)
+- [Node.js](https://nodejs.org/) & npm
+- SQLite or MySQL
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Getting Started
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clone the Repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/ZinHt9tHlaing/kitchen-recipes
+cd kitchen-recipes
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Install Dependencies
 
-## Contributing
+Install both PHP and JavaScript dependencies:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer install
+npm install
+```
 
-## Code of Conduct
+### 3. Configure Environment Variables
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Create your `.env` file from the example template:
 
-## Security Vulnerabilities
+**macOS / Linux:**
+```bash
+cp .env.example .env
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**Windows (PowerShell / Command Prompt):**
+```powershell
+copy .env.example .env
+```
 
-## License
+Generate the application key:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan key:generate
+```
+
+Next, open `.env` and update the following settings:
+
+- **Public File Storage (required for recipe image uploads):**
+  ```env
+  FILESYSTEM_DISK=public
+  ```
+- **Database Configuration:**
+  - **SQLite (default):** Keep `DB_CONNECTION=sqlite` and make sure `database/database.sqlite` exists.
+  - **MySQL:** Update the database variables to match your local MySQL server:
+    ```env
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=kitchen-recipes
+    DB_USERNAME=root
+    DB_PASSWORD=your_password
+    ```
+- **Mail (optional):** By default, `MAIL_MAILER=log` writes outgoing emails to `storage/logs/laravel.log`. Update the `MAIL_*` variables if you want to use SMTP or a local mail catcher (e.g., Mailpit).
+
+### 4. Link Public Storage
+
+Create the symbolic link from `public/storage` to `storage/app/public` so uploaded recipe images are publicly accessible:
+
+```bash
+php artisan storage:link
+```
+
+### 5. Run Migrations and Seed the Database
+
+Run the database migrations and seed sample users, categories, and recipes:
+
+```bash
+php artisan migrate --seed
+```
+
+> **Seeded Demo Accounts** (password for all accounts is `password`):
+> - `test@example.com`
+> - `amina@recipes.com`
+> - `sofia@recipes.com`
+> - `ahmed@recipes.com`
+> - `nadia@recipes.com`
+
+### 6. Build Frontend Assets
+
+```bash
+npm run build
+```
+
+> **Shortcut:** You can also run `composer setup` to install dependencies, copy `.env`, generate the key, run migrations, and build assets in one step. After running it, remember to set `FILESYSTEM_DISK=public` in `.env`, run `php artisan storage:link`, and optionally run `php artisan db:seed`.
+
+## Running the Project
+
+### Option A: All-in-One Development Command (Recommended)
+
+Start the Laravel development server, Vite dev server, queue worker, and log tailing together:
+
+```bash
+composer dev
+```
+
+### Option B: Run Services Separately
+
+In separate terminal windows, run:
+
+```bash
+php artisan serve
+```
+
+```bash
+npm run dev
+```
+
+```bash
+php artisan queue:work
+```
+
+Once running, open your browser and visit [http://127.0.0.1:8000](http://127.0.0.1:8000) (or [http://localhost:8000](http://localhost:8000)).
+
+## Useful Commands
+
+- **Run tests:**
+  ```bash
+  composer test
+  ```
+- **Format PHP code with Laravel Pint:**
+  ```bash
+  ./vendor/bin/pint
+  ```
+- **Send the Recipe of the Week email manually:**
+  ```bash
+  php artisan kitchen:send-recipe-of-the-week
+  ```
+- **Run the task scheduler locally:**
+  ```bash
+  php artisan schedule:work
+  ```
+- **Preview emails in the browser (local environment):**
+  - `/mail-preview` — `RecipeFavourited` notification preview
+  - `/mail-preview/recipe-of-the-week` — `RecipeOfTheWeek` email preview
