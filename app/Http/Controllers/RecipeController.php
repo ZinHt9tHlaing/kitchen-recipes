@@ -70,6 +70,7 @@ class RecipeController extends Controller
         return view('recipes.show', ['recipe' => $recipe]);
     }
 
+    #[Authorize('update', 'recipe')]
     public function edit(Recipe $recipe)
     {
         return view('recipes.edit', [
